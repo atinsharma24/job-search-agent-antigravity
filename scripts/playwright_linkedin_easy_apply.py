@@ -8,6 +8,7 @@ import sys
 from pathlib import Path
 from typing import Optional
 
+from env_helpers import env_flag, load_runtime_env, retry_with_backoff
 from playwright_form_helpers import (
     build_base_answer_bank,
     clean_label,
@@ -27,6 +28,8 @@ EXIT_EXTERNAL_REDIRECT = 11
 EXIT_LOGIN_REQUIRED = 12
 
 VAULT_ROOT = Path(__file__).resolve().parents[1]
+load_runtime_env(VAULT_ROOT)
+
 FACT_SHEET_PATH = VAULT_ROOT / "core_vault" / "01_atomic_fact_sheet.json"
 LOGISTICS_PATH = VAULT_ROOT / "core_vault" / "06_logistics_mapping.json"
 ARTIFACT_DIR = VAULT_ROOT / "output" / "playwright"
@@ -117,6 +120,14 @@ def save_dry_run_state(page, name: str) -> None:
     page.screenshot(path=str(LOG_DIR / name), full_page=False)
 
 
+def load_page_with_retry(page, url: str) -> None:
+    def operation() -> None:
+        page.goto(url, wait_until="domcontentloaded", timeout=60000)
+        page.wait_for_timeout(2500)
+
+    retry_with_backoff(f"load page {url}", operation)
+
+
 def execute_easy_apply(page, resume_path: Path, answer_bank: dict, dry_run: bool) -> int:
     text_status = detect_status_from_text(page.locator("body").inner_text())
     if text_status is not None:
@@ -196,6 +207,9 @@ def execute_easy_apply(page, resume_path: Path, answer_bank: dict, dry_run: bool
 
 def main() -> int:
     args = parse_args()
+    if not args.dry_run:
+        args.dry_run = env_flag("DRY_RUN")
+
     resume_path = Path(args.resume_path).expanduser().resolve()
     if not resume_path.exists():
         print(json.dumps({"status": "error", "reason": "resume file not found"}), file=sys.stderr)
@@ -227,8 +241,20 @@ def main() -> int:
         )
         try:
             page = context.pages[0] if context.pages else context.new_page()
-            page.goto(args.application_url, wait_until="domcontentloaded", timeout=60000)
-            page.wait_for_timeout(2500)
+            try:
+                load_page_with_retry(page, args.application_url)
+            except Exception as exc:
+                print(
+                    json.dumps(
+                        {
+                            "status": "error",
+                            "reason": f"page load failed after retries: {exc}",
+                            "application_url": args.application_url,
+                        }
+                    ),
+                    file=sys.stderr,
+                )
+                return EXIT_GENERIC_FAILURE
             exit_code = execute_easy_apply(page, resume_path, answer_bank, args.dry_run)
             result = {
                 "status": "ok" if exit_code == EXIT_SUCCESS else "error",

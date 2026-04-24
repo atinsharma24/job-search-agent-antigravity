@@ -2,8 +2,13 @@
 
 set -euo pipefail
 
+# shellcheck source=/dev/null
+source "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/load_env.sh"
+load_vault_env
+
 VAULT_PATH="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-FALLBACK_MODEL="${BROWSEROS_FALLBACK_MODEL:-gemini-3-flash-preview}"
+EXEC_MODEL="${EXEC_MODEL:-gemini-3-flash-preview}"
+FALLBACK_MODEL="${BROWSEROS_FALLBACK_MODEL:-$EXEC_MODEL}"
 PARSER="$VAULT_PATH/scripts/extract_llm_apply_payload.py"
 LINKEDIN_RUNNER="$VAULT_PATH/scripts/playwright_linkedin_easy_apply.py"
 WELLFOUND_RUNNER="$VAULT_PATH/scripts/playwright_wellfound_apply.py"

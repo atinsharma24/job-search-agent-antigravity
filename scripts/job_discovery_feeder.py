@@ -7,11 +7,14 @@ from pathlib import Path
 from typing import Iterable
 from urllib.parse import quote
 
+from env_helpers import env_flag, load_runtime_env, retry_with_backoff
 from playwright.sync_api import TimeoutError as PlaywrightTimeoutError
 from playwright.sync_api import sync_playwright
 
 
 VAULT_ROOT = Path(__file__).resolve().parents[1]
+load_runtime_env(VAULT_ROOT)
+
 TRACKER_PATH = VAULT_ROOT / "active_application_context" / "job_applications_tracker.md"
 DISCOVERY_DEBUG_PATH = VAULT_ROOT / "logs" / "discovery_debug.png"
 
@@ -114,12 +117,19 @@ def wellfound_search_url() -> str:
     return f"https://wellfound.com/jobs?query={query}"
 
 
+def load_page_with_retry(page, url: str, settle_ms: int = 3500) -> None:
+    def operation() -> None:
+        page.goto(url, wait_until="domcontentloaded", timeout=60000)
+        page.wait_for_timeout(settle_ms)
+
+    retry_with_backoff(f"load page {url}", operation)
+
+
 def collect_linkedin(page, applied_pairs: set[tuple[str, str]], limit: int) -> list[dict]:
     jobs: list[dict] = []
     seen: set[tuple[str, str]] = set()
 
-    page.goto(linkedin_search_url(), wait_until="domcontentloaded", timeout=60000)
-    page.wait_for_timeout(3500)
+    load_page_with_retry(page, linkedin_search_url())
 
     cards = page.locator(
         "li.jobs-search-results__list-item, div.job-search-card, li:has(a[href*='/jobs/view/'])"
@@ -201,8 +211,7 @@ def collect_wellfound(page, applied_pairs: set[tuple[str, str]], limit: int) -> 
     jobs: list[dict] = []
     seen: set[tuple[str, str]] = set()
 
-    page.goto(wellfound_search_url(), wait_until="domcontentloaded", timeout=60000)
-    page.wait_for_timeout(3500)
+    load_page_with_retry(page, wellfound_search_url())
 
     job_links = page.locator("a[href*='/jobs/']")
     link_count = min(job_links.count(), 30)
@@ -289,6 +298,9 @@ def trim_jobs(jobs: Iterable[dict], limit: int) -> list[dict]:
 
 def main() -> int:
     args = parse_args()
+    if not args.dry_run:
+        args.dry_run = env_flag("DRY_RUN")
+
     applied_pairs = load_applied_pairs()
 
     with sync_playwright() as playwright:

@@ -1,0 +1,29 @@
+# Autonomous Job Application System — Dependencies
+# Install: pip install -r requirements.txt
+# Then: playwright install chromium
+
+# Browser automation
+playwright>=1.43.0
+
+# Scheduling
+apscheduler>=3.10.4
+
+# Dashboard
+fastapi>=0.111.0
+uvicorn[standard]>=0.29.0
+jinja2>=3.1.4
+
+# HTTP scraping
+requests>=2.31.0
+beautifulsoup4>=4.12.3
+
+# LLM providers (all optional — system works without them)
+openai>=1.30.0
+groq>=0.9.0
+google-generativeai>=0.5.4
+
+# Env management
+python-dotenv>=1.0.1
+
+# PDF generation (fallback — pandoc used if installed)
+# reportlab>=4.2.0  # uncomment if you want better PDFs without pandoc

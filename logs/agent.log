@@ -1,0 +1,12 @@
+2026-04-25 03:43:48  INFO     app.pipeline — ============================================================
+2026-04-25 03:43:48  INFO     app.pipeline — [pipeline] Scout run started at 2026-04-24T22:13:48.909329
+2026-04-25 03:43:48  INFO     app.pipeline — [pipeline] Running connector: remoteok
+2026-04-25 03:43:49  INFO     connectors.remoteok — [remoteok] Fetched 10 relevant jobs
+2026-04-25 03:43:50  INFO     app.pipeline — [pipeline] Running connector: yc_jobs
+2026-04-25 03:43:51  INFO     connectors.yc_jobs — [yc_jobs] Fetched 0 relevant jobs
+2026-04-25 03:43:52  INFO     app.pipeline — [pipeline] Running connector: linkedin
+2026-04-25 03:45:03  INFO     connectors.linkedin — [linkedin] Fetched 9 jobs
+2026-04-25 03:45:04  INFO     app.pipeline — [pipeline] Running connector: wellfound
+2026-04-25 03:46:14  INFO     connectors.wellfound — [wellfound] Fetched 0 jobs
+2026-04-25 03:46:15  INFO     notifications.alerts — [notify] scout_done — Jobs discovered and scored. Check dashboard.
+2026-04-25 03:46:15  INFO     app.pipeline — [pipeline] Scout complete: {'started_at': '2026-04-24T22:13:48.909329', 'elapsed_seconds': 146.5, 'total_raw': 19, 'total_new': 14, 'total_queued': 0, 'total_shortlisted': 5, 'high_matches': 0, 'mode': 'approval'}

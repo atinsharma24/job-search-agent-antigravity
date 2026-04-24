@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Job Search Agent — Atin Sharma</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --bg:#0a0a12;--surface:#12121e;--card:#1a1a2e;--border:#252540;
+  --accent:#6c63ff;--accent2:#00d4aa;--warn:#ff6b6b;--muted:#888;
+  --text:#f0f0fa;--text2:#b0b0c8;
+}
+body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
+a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
+
+/* Layout */
+.nav{display:flex;align-items:center;justify-content:space-between;padding:16px 32px;
+  background:var(--surface);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:100}
+.nav-brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:1.1rem}
+.nav-brand .dot{width:10px;height:10px;border-radius:50%;background:var(--accent2);
+  animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.6;transform:scale(1.3)}}
+.nav-actions{display:flex;gap:10px}
+
+.main{max-width:1400px;margin:0 auto;padding:24px 32px}
+
+/* Buttons */
+.btn{padding:8px 16px;border-radius:8px;border:none;cursor:pointer;font-size:.85rem;
+  font-family:inherit;font-weight:500;transition:all .15s}
+.btn-primary{background:var(--accent);color:#fff}
+.btn-primary:hover{background:#7c74ff;transform:translateY(-1px)}
+.btn-success{background:#1a3a2a;color:var(--accent2);border:1px solid var(--accent2)}
+.btn-success:hover{background:#1f4a35}
+.btn-danger{background:#2a1a1a;color:var(--warn);border:1px solid var(--warn)}
+.btn-danger:hover{background:#3a2020}
+.btn-sm{padding:5px 11px;font-size:.78rem}
+
+/* Stats grid */
+.stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:16px;margin-bottom:28px}
+.stat-card{background:var(--card);border:1px solid var(--border);border-radius:14px;
+  padding:20px 18px;position:relative;overflow:hidden;transition:transform .2s}
+.stat-card:hover{transform:translateY(-2px)}
+.stat-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;
+  background:linear-gradient(90deg,var(--accent),var(--accent2))}
+.stat-card.warn::before{background:linear-gradient(90deg,var(--warn),#ff9944)}
+.stat-card.success::before{background:linear-gradient(90deg,var(--accent2),#44ffcc)}
+.stat-label{font-size:.72rem;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;margin-bottom:8px}
+.stat-value{font-size:2rem;font-weight:700;color:var(--text)}
+.stat-sub{font-size:.75rem;color:var(--text2);margin-top:4px}
+
+/* Section titles */
+.section-title{font-size:.9rem;font-weight:600;color:var(--text2);text-transform:uppercase;
+  letter-spacing:.1em;margin-bottom:14px;display:flex;align-items:center;gap:8px}
+.section-title span{font-size:1.1rem}
+
+/* Tables */
+.card{background:var(--card);border:1px solid var(--border);border-radius:14px;
+  overflow:hidden;margin-bottom:24px}
+.card-header{padding:16px 20px;border-bottom:1px solid var(--border);
+  display:flex;justify-content:space-between;align-items:center}
+.card-header h3{font-size:.9rem;font-weight:600;color:var(--text2);text-transform:uppercase;letter-spacing:.08em}
+table{width:100%;border-collapse:collapse}
+th{padding:10px 16px;font-size:.72rem;font-weight:600;color:var(--muted);
+  text-transform:uppercase;letter-spacing:.08em;text-align:left;
+  background:#10101a;border-bottom:1px solid var(--border)}
+td{padding:12px 16px;font-size:.84rem;border-bottom:1px solid #1a1a2a;vertical-align:middle}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:#16162a}
+
+/* Badges */
+.badge{display:inline-flex;align-items:center;gap:4px;padding:3px 9px;
+  border-radius:20px;font-size:.72rem;font-weight:600}
+.badge-queued{background:#1a1a3a;color:var(--accent)}
+.badge-applied{background:#0a2a1a;color:var(--accent2)}
+.badge-blocked{background:#2a1a1a;color:var(--warn)}
+.badge-manual{background:#2a2010;color:#ffd700}
+.badge-shortlisted{background:#1a2010;color:#a0e060}
+.badge-failed{background:#1e1010;color:#cc5555}
+.badge-discovered{background:#181828;color:var(--muted)}
+.badge-interview{background:#0f2030;color:#44aaff}
+
+/* Score bar */
+.score-wrap{display:flex;align-items:center;gap:8px}
+.score-bar{flex:1;max-width:80px;height:5px;background:#222;border-radius:3px;overflow:hidden}
+.score-fill{height:100%;border-radius:3px;transition:width .4s}
+.score-high{background:linear-gradient(90deg,var(--accent2),#44ffcc)}
+.score-med{background:linear-gradient(90deg,#ffd700,#ffaa00)}
+.score-low{background:linear-gradient(90deg,var(--warn),#ff9944)}
+.score-label{font-size:.78rem;font-weight:600;min-width:34px}
+
+/* Source chip */
+.source-chip{display:inline-block;padding:2px 8px;border-radius:10px;font-size:.72rem;font-weight:500}
+.chip-linkedin{background:#0a1e30;color:#0a8be0}
+.chip-wellfound{background:#200a2a;color:#cc44ff}
+.chip-remoteok{background:#0a2a10;color:#44cc77}
+.chip-yc_jobs{background:#2a1a00;color:#ff9800}
+.chip-unknown{background:#1a1a1a;color:#888}
+
+/* Two-col layout */
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+@media(max-width:900px){.two-col{grid-template-columns:1fr}}
+
+/* Empty state */
+.empty{padding:40px;text-align:center;color:var(--muted);font-size:.9rem}
+
+/* Toast */
+#toast{position:fixed;bottom:28px;right:28px;background:var(--accent2);color:#0a1a12;
+  padding:12px 20px;border-radius:10px;font-size:.85rem;font-weight:600;
+  transform:translateY(80px);opacity:0;transition:all .3s;z-index:999}
+#toast.show{transform:translateY(0);opacity:1}
+</style>
+</head>
+<body>
+
+<nav class="nav">
+  <div class="nav-brand">
+    <div class="dot"></div>
+    Job Search Agent — Atin Sharma
+  </div>
+  <div class="nav-actions">
+    <button class="btn btn-primary" onclick="triggerScout()">🔍 Scout Now</button>
+    <button class="btn btn-success" onclick="triggerApply()">🚀 Apply Queue</button>
+  </div>
+</nav>
+
+<div class="main">
+
+  <!-- Stats -->
+  <div class="stats-grid">
+    <div class="stat-card success">
+      <div class="stat-label">Applied</div>
+      <div class="stat-value">{{ stats.applied }}</div>
+      <div class="stat-sub">{{ stats.applied_today }} today</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Discovered</div>
+      <div class="stat-value">{{ stats.total_discovered }}</div>
+      <div class="stat-sub">{{ stats.discovered_today }} today</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Queue</div>
+      <div class="stat-value">{{ stats.queued }}</div>
+      <div class="stat-sub">Pending apply</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Shortlisted</div>
+      <div class="stat-value">{{ stats.shortlisted }}</div>
+      <div class="stat-sub">Review needed</div>
+    </div>
+    <div class="stat-card warn">
+      <div class="stat-label">Blocked</div>
+      <div class="stat-value">{{ stats.blocked }}</div>
+      <div class="stat-sub">CAPTCHA / login</div>
+    </div>
+    <div class="stat-card warn">
+      <div class="stat-label">Manual</div>
+      <div class="stat-value">{{ stats.manual_required }}</div>
+      <div class="stat-sub">External portals</div>
+    </div>
+    <div class="stat-card success">
+      <div class="stat-label">Interviews</div>
+      <div class="stat-value">{{ stats.interview }}</div>
+      <div class="stat-sub">🎉</div>
+    </div>
+  </div>
+
+  <!-- Approval Queue -->
+  {% if queue %}
+  <div class="card">
+    <div class="card-header">
+      <h3>⏳ Pending Approval ({{ queue|length }})</h3>
+      <span style="font-size:.78rem;color:var(--muted)">Score ≥ 72% — awaiting your approval</span>
+    </div>
+    <table>
+      <thead><tr>
+        <th>Role</th><th>Company</th><th>Source</th><th>Score</th><th>Actions</th>
+      </tr></thead>
+      <tbody>
+      {% for job in queue %}
+      <tr id="row-{{ job.id }}">
+        <td>
+          <a href="{{ job.url }}" target="_blank">{{ job.title }}</a>
+        </td>
+        <td>{{ job.company }}</td>
+        <td><span class="source-chip chip-{{ job.source }}">{{ job.source }}</span></td>
+        <td>{{ score_display(job.match_score) | safe }}</td>
+        <td style="display:flex;gap:6px">
+          <button class="btn btn-success btn-sm" onclick="approveJob('{{ job.id }}')">✅ Apply</button>
+          <button class="btn btn-danger btn-sm" onclick="skipJob('{{ job.id }}')">Skip</button>
+        </td>
+      </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% endif %}
+
+  <div class="two-col">
+    <!-- Recent jobs -->
+    <div class="card">
+      <div class="card-header">
+        <h3>🔍 Recent Discoveries</h3>
+      </div>
+      {% if recent %}
+      <table>
+        <thead><tr><th>Role</th><th>Company</th><th>Score</th><th>Status</th></tr></thead>
+        <tbody>
+        {% for job in recent %}
+        <tr>
+          <td><a href="{{ job.url }}" target="_blank" style="max-width:180px;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ job.title }}</a></td>
+          <td style="color:var(--text2)">{{ job.company }}</td>
+          <td>{{ score_display(job.match_score) | safe }}</td>
+          <td>{{ status_badge(job.status) | safe }}</td>
+        </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+      {% else %}
+      <div class="empty">No jobs discovered yet. Click "Scout Now" to start.</div>
+      {% endif %}
+    </div>
+
+    <!-- Application history -->
+    <div class="card">
+      <div class="card-header">
+        <h3>📨 Recent Applications</h3>
+      </div>
+      {% if apps %}
+      <table>
+        <thead><tr><th>Role</th><th>Company</th><th>Score</th><th>When</th></tr></thead>
+        <tbody>
+        {% for app in apps %}
+        <tr>
+          <td><a href="{{ app.url }}" target="_blank" style="max-width:160px;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ app.title }}</a></td>
+          <td style="color:var(--text2)">{{ app.company }}</td>
+          <td>{{ score_display(app.match_score) | safe }}</td>
+          <td style="color:var(--muted);font-size:.78rem">{{ app.applied_at[:10] }}</td>
+        </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+      {% else %}
+      <div class="empty">No applications yet.</div>
+      {% endif %}
+    </div>
+  </div>
+
+</div>
+
+<div id="toast"></div>
+
+<script>
+function showToast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg; t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),3000);
+}
+
+async function triggerScout(){
+  showToast('🔍 Scout run started...');
+  await fetch('/api/scout',{method:'POST'});
+}
+
+async function triggerApply(){
+  showToast('🚀 Apply queue started...');
+  await fetch('/api/apply',{method:'POST'});
+}
+
+async function approveJob(id){
+  const row=document.getElementById('row-'+id);
+  if(row) row.style.opacity='0.4';
+  await fetch('/api/approve/'+id,{method:'POST'});
+  showToast('✅ Applying in background...');
+  setTimeout(()=>{if(row)row.remove()},1500);
+}
+
+async function skipJob(id){
+  const row=document.getElementById('row-'+id);
+  await fetch('/api/skip/'+id,{method:'POST'});
+  showToast('Skipped.');
+  setTimeout(()=>{if(row)row.remove()},500);
+}
+
+// Auto-refresh stats every 60s
+setInterval(async()=>{
+  const r=await fetch('/api/stats');
+  // Could update DOM here — for now just reload
+},60000);
+</script>
+</body>
+</html>

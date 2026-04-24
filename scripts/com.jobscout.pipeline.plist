@@ -23,7 +23,15 @@
 
   <key>EnvironmentVariables</key>
   <dict>
+    <key>SCOUT_MODEL</key>
+    <string>gemini-3.1-flash-lite-preview</string>
+    <key>EXEC_MODEL</key>
+    <string>gemini-3-flash-preview</string>
     <key>DRY_RUN</key>
+    <string>0</string>
+    <key>APPLY_THRESHOLD</key>
+    <string>0.70</string>
+    <key>MANUAL_APPROVAL</key>
     <string>0</string>
   </dict>
 
